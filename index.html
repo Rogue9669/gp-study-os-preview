@@ -386,6 +386,141 @@
     }
     .mcq-btn.ok { border-color: var(--sage); background: var(--sage-soft); color: var(--sage); font-weight: 600; }
     .mcq-btn.bad { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+
+    /* Sourced Visual Explainers, Medical Plates & Lightbox */
+    .visual-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .plate-card {
+      flex: 0 0 86%;
+      scroll-snap-align: start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .plate-card.full { flex: none; width: 100%; }
+    .plate-stage {
+      position: relative;
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .plate-stage.light-stage { background: #ffffff; }
+    .plate-stage.dark-stage { background: #0c0e11; }
+    .plate-stage img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 6px; }
+    .zoom-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(20, 20, 19, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .plate-meta { padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .plate-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+    .plate-caption { font-size: 12.5px; color: var(--ink-2); line-height: 1.48; margin: 0; }
+    .plate-attr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .src-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .src-link:hover { text-decoration: underline; }
+
+    .interactive-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .chip-toggle {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .chip-toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .callout {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .callout.sage { border-left-color: var(--sage); }
+    .callout.amber { border-left-color: var(--amber); }
+    .callout.crimson { border-left-color: var(--crimson); }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 14, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-img {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      max-height: 55vh;
+      overflow: auto;
+    }
+    .lightbox-img.light-stage { background: #ffffff; }
+    .lightbox-img.dark-stage { background: #0c0e11; }
+    .lightbox-img img { max-width: 100%; max-height: 50vh; object-fit: contain; }
   </style>
 </head>
 <body>
@@ -433,6 +568,23 @@
         <input id="kbSheetInput" class="input" type="search" placeholder="Search HFpEF, apixaban, CAP, NBCSP…" />
       </div>
       <div id="kbSheetList" style="padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Tap-to-Zoom Lightbox -->
+  <div id="lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <div class="row-between">
+        <span id="lbKind" class="tag tag-accent">Medical Diagram</span>
+        <button id="lbClose" type="button" class="btn-sm">Close</button>
+      </div>
+      <div id="lbTitle" class="serif" style="font-size:19px;font-weight:600;line-height:1.25;"></div>
+      <div id="lbImgWrap" class="lightbox-img light-stage"><img id="lbImg" alt="" referrerpolicy="no-referrer" /></div>
+      <div id="lbCaption" class="ink2" style="font-size:13px;line-height:1.55;"></div>
+      <div class="plate-attr">
+        <a id="lbSource" class="src-link" href="#" target="_blank" rel="noreferrer"></a>
+        <span id="lbLicense" class="mono"></span>
+      </div>
     </div>
   </div>
 
@@ -487,6 +639,174 @@
       { source: "NHFA", title: "Atrial Fibrillation & Heart Failure", excerpt: "Australia uses sexless CHA2DS2-VA. HFrEF 4 pillars: ARNI/ACEi, HF beta-blocker, MRA, SGLT2i. HFpEF: SGLT2i + loop diuretics for congestion." }
     ];
 
+    const VISUAL_PLATES = {
+      af: [
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Atrial Fibrillation — Chaotic Ectopic Firing",
+          img: "https://upload.wikimedia.org/wikipedia/commons/3/34/Atrial_Fibrillation.png",
+          caption: "Chaotic multi-wavelet atrial firing (from pulmonary vein sleeves) eliminates the 15–20% 'atrial kick' and causes left atrial appendage stasis.",
+          source: "Blausen Medical · WikiJournal of Medicine",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Atrial_Fibrillation.png",
+          license: "CC BY-SA 4.0"
+        },
+        {
+          kind: "ECG Comparison", dark: false,
+          title: "ECG: Atrial Fibrillation vs Normal Sinus Rhythm",
+          img: "https://upload.wikimedia.org/wikipedia/commons/6/64/Afib_ecg.jpg",
+          caption: "Top (AF): absent P waves, fibrillatory baseline, irregularly irregular QRS. Bottom (Sinus): distinct upright P wave before every QRS.",
+          source: "Wikimedia Commons Clinical ECG",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Afib_ecg.jpg",
+          license: "CC BY-SA 3.0"
+        },
+        {
+          kind: "Anatomy Plate", dark: false,
+          title: "Cardiac Conduction System (SA → AV → Purkinje)",
+          img: "https://upload.wikimedia.org/wikipedia/commons/f/ff/2018_Conduction_System_of_Heart.jpg",
+          caption: "AV node acts as the rate-limiting filter targeted by beta-blockers/diltiazem — dangerous to block if WPW accessory pathway is present.",
+          source: "OpenStax Anatomy & Physiology",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:2018_Conduction_System_of_Heart.jpg",
+          license: "CC BY 3.0"
+        }
+      ],
+      t2dm: [
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Type 2 Diabetes — Peripheral Insulin Resistance",
+          img: "https://upload.wikimedia.org/wikipedia/commons/f/f3/Blausen_0309_Diabetes_Type2.png",
+          caption: "Impaired receptor signalling blocks GLUT4 glucose uptake → hyperglycaemia, hyperinsulinaemia, and progressive beta-cell exhaustion.",
+          source: "Blausen Medical Gallery · WikiJournal of Medicine",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Blausen_0309_Diabetes_Type2.png",
+          license: "CC BY 3.0"
+        },
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Diabetic Nephropathy & Glomerular Injury",
+          img: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Blausen_0310_DiabeticNephropathy.png",
+          caption: "Hyperfiltration thickens the glomerular basement membrane → microalbuminuria (annual urine ACR!). Relieved by SGLT2i + ACEi/ARB.",
+          source: "Blausen Medical Gallery · WikiJournal of Medicine",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Blausen_0310_DiabeticNephropathy.png",
+          license: "CC BY 3.0"
+        },
+        {
+          kind: "Anatomy Plate", dark: false,
+          title: "Renal Corpuscle & Afferent / Efferent Arterioles",
+          img: "https://upload.wikimedia.org/wikipedia/commons/2/2e/2611_Blood_Flow_in_the_Nephron.jpg",
+          caption: "Afferent arteriole (SGLT2i & NSAIDs act here) vs Efferent arteriole (ACEi/ARB dilate here) — explains renoprotection & triple whammy AKI.",
+          source: "OpenStax Anatomy & Physiology",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:2611_Blood_Flow_in_the_Nephron.jpg",
+          license: "CC BY 3.0"
+        }
+      ],
+      hf: [
+        {
+          kind: "Clinical Signs", dark: false,
+          title: "Heart Failure — Haemodynamic Congestion & Signs",
+          img: "https://upload.wikimedia.org/wikipedia/commons/9/99/Heartfailure.jpg",
+          caption: "Links LV backward pressure (orthopnoea, PND, crackles) and RV congestion (raised JVP, hepatomegaly, ankle oedema).",
+          source: "NIH / National Heart, Lung & Blood Institute",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Heartfailure.jpg",
+          license: "Public Domain (NIH)"
+        },
+        {
+          kind: "Pathway Plate", dark: false,
+          title: "Renin–Angiotensin–Aldosterone System (RAAS)",
+          img: "https://upload.wikimedia.org/wikipedia/commons/a/a7/2117_Renin_Angiotensin_Aldosterone_Pathway.jpg",
+          caption: "Low renal perfusion triggers renin → Ang II vasoconstriction + aldosterone Na+/water retention & cardiac fibrosis.",
+          source: "OpenStax Anatomy & Physiology",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:2117_Renin_Angiotensin_Aldosterone_Pathway.jpg",
+          license: "CC BY 3.0"
+        },
+        {
+          kind: "Physiology Plate", dark: false,
+          title: "Cardiac Cycle — Wiggers Pressure & Heart Sounds",
+          img: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Wiggers_Diagram.png",
+          caption: "Connects ECG, JVP 'a-c-v' waves, ventricular pressure-volume, and S1/S2/S3 gallop acoustics.",
+          source: "Wikimedia Commons · Wiggers Plate",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Wiggers_Diagram.png",
+          license: "CC BY-SA 3.0"
+        }
+      ],
+      asthma: [
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Normal vs Inflamed & Constricted Airway",
+          img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Blausen_0620_Lungs_NormalvsInflamedAirway.png",
+          caption: "Smooth muscle spasm + mucosal oedema + mucus plugging — explains why SABA-only fails without anti-inflammatory ICS (AIR/MART).",
+          source: "Blausen Medical Gallery · WikiJournal of Medicine",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Blausen_0620_Lungs_NormalvsInflamedAirway.png",
+          license: "CC BY 3.0"
+        },
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Asthma Airway Remodelling & Mucus Hypersecretion",
+          img: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Asthma_(Lungs).png",
+          caption: "Distal obstruction drives air trapping, wheeze, and reversible FEV1/FVC reduction (≥12% & ≥200 mL post-salbutamol).",
+          source: "Blausen Medical Communications",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Asthma_(Lungs).png",
+          license: "CC BY-SA 4.0"
+        }
+      ],
+      cap: [
+        {
+          kind: "Clinical CXR", dark: true,
+          title: "Chest X-Ray: Right Lower Lobe Consolidation",
+          img: "https://upload.wikimedia.org/wikipedia/commons/f/fb/RLL_pneumoniaM.jpg",
+          caption: "Dense right lower zone airspace opacity obscuring the right hemidiaphragm. Repeat CXR in 6–8 wks if ≥50 yrs or smoker!",
+          source: "James Heilman, MD · Clinical Radiology",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:RLL_pneumoniaM.jpg",
+          license: "CC BY 3.0"
+        },
+        {
+          kind: "Clinical CXR", dark: true,
+          title: "Chest X-Ray: Right Middle Lobe Wedge Pneumonia",
+          img: "https://upload.wikimedia.org/wikipedia/commons/a/ac/PneumonisWedge09.JPG",
+          caption: "Sharp horizontal fissure margin above dense right middle lobe opacity silhouetting the right heart border.",
+          source: "James Heilman, MD · Clinical Radiology",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:PneumonisWedge09.JPG",
+          license: "CC BY-SA 3.0"
+        },
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Alveolar Consolidation & Purulent Exudate",
+          img: "https://upload.wikimedia.org/wikipedia/commons/1/14/Blausen_0994_Pneumonia.png",
+          caption: "Fluid-filled alveoli with preserved capillary perfusion create an intrapulmonary right-to-left shunt (V/Q = 0) → hypoxaemia.",
+          source: "Blausen Medical Communications",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Blausen_0994_Pneumonia.png",
+          license: "CC BY-SA 4.0"
+        }
+      ],
+      pcos: [
+        {
+          kind: "Guideline Pathway", dark: false,
+          title: "Stepwise PCOS Diagnostic Pathway (Adult vs Adolescent)",
+          img: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Diagnosis_of_PCOS.svg",
+          caption: "Exclude mimics first (hCG, TSH, prolactin, 17-OHP). Never use pelvic ultrasound for diagnosis within 8 years of menarche!",
+          source: "Wikimedia Commons · Int. PCOS Guideline",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Diagnosis_of_PCOS.svg",
+          license: "CC BY-SA 4.0"
+        },
+        {
+          kind: "Medical Diagram", dark: false,
+          title: "Polycystic Ovarian Morphology — Arrested Follicles",
+          img: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Polycystic_Ovaries.jpg",
+          caption: "Multiple small peripheral arrested antral follicles driven by LH/androgen excess and relative FSH deficiency.",
+          source: "Scientific Animations · Wikimedia Commons",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Polycystic_Ovaries.jpg",
+          license: "CC BY-SA 4.0"
+        },
+        {
+          kind: "Clinical Ultrasound", dark: true,
+          title: "Pelvic Ultrasound: Polycystic Ovary",
+          img: "https://upload.wikimedia.org/wikipedia/commons/5/55/PCOS.jpg",
+          caption: "Peripheral 'string of pearls' antral follicles around enlarged stroma (adult TVUS threshold: ≥20 follicles or volume ≥10 mL).",
+          source: "Wikimedia Commons Clinical Sonography",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:PCOS.jpg",
+          license: "CC BY-SA 3.0"
+        }
+      ]
+    };
+
     const CONDITIONS = [
       {
         id: "af", domain: "Cardio", name: "Atrial Fibrillation", found: 62, exam: 55, shift: 3,
@@ -505,12 +825,36 @@
         prompt: "How do SGLT2 inhibitors protect the nephron even when HbA1c barely changes?"
       },
       {
+        id: "hf", domain: "Cardio", name: "Heart Failure (HFrEF & HFpEF)", found: 54, exam: 46, shift: 2,
+        summary: "Impaired ventricular filling or ejection driving toxic RAAS + sympathetic overdrive; 4-pillar therapy in HFrEF dramatically cuts mortality.",
+        patho: "Low cardiac output triggers baroreceptor sympathetic surge + renal RAAS activation → vasoconstriction, salt/water retention, myocardial fibrosis.",
+        pharm: "4 Pillars of HFrEF: ARNI/ACEi (36h ACEi→ARNI washout!), HF beta-blocker (start once euvolaemic), MRA, SGLT2i (also works in HFpEF!).",
+        au: "Medicare-rebated BNP/NT-proBNP when diagnosis uncertain; TTE mandatory; check iron studies (IV iron helps HFrEF); daily weight action plan (+2 kg/2d).",
+        prompt: "Why is a 36-hour washout mandatory when switching an ACE inhibitor to sacubitril/valsartan (ARNI)?"
+      },
+      {
+        id: "asthma", domain: "Resp", name: "Asthma (Adults & Children)", found: 58, exam: 52, shift: 2,
+        summary: "Chronic eosinophilic airway inflammation; Australian guidelines replaced SABA-only treatment with anti-inflammatory reliever (budesonide/formoterol).",
+        patho: "Th2 cytokines (IL-4/5/13) drive smooth muscle spasm, mucosal oedema, and mucus plugging; SABA-only leaves inflammation unchecked.",
+        pharm: "Budesonide/formoterol = AIR/MART (formoterol acts in 1–3 min like salbutamol; salmeterol is too slow). Never prescribe LABA monotherapy!",
+        au: "Step 1–2: as-needed low-dose budesonide/formoterol. Confirm with spirometry (≥12% AND ≥200 mL FEV1 reversibility) + Written Asthma Action Plan.",
+        prompt: "Why can budesonide/formoterol be used as an acute reliever while fluticasone/salmeterol cannot?"
+      },
+      {
         id: "cap", domain: "Resp", name: "Community-Acquired Pneumonia", found: 70, exam: 65, shift: 1,
         summary: "Acute alveolar consolidation stratified strictly by CORB severity under eTG to prevent unnecessary broad-spectrum prescribing.",
         patho: "Alveolar neutrophil exudate causes V/Q mismatch (intrapulmonary shunt) → hypoxaemia, focal crackles, bronchial breathing.",
         pharm: "eTG mild CAP: Amoxicillin 1 g PO TDS × 5 days (or doxycycline 100 mg BD × 5 days if atypical/penicillin-allergic). Avoid Augmentin/cephalexin routinely.",
         au: "CORB ≥2 → hospital. Review at 48h. Repeat CXR at 6–8 weeks in smokers / age ≥50 to exclude obstructing lung malignancy.",
         prompt: "Why does eTG choose high-dose amoxicillin (1 g TDS) rather than cephalexin or amoxicillin-clavulanate for mild CAP?"
+      },
+      {
+        id: "pcos", domain: "Women's", name: "Polycystic Ovary Syndrome (PCOS)", found: 44, exam: 48, shift: 1,
+        summary: "Ovarian hyperandrogenism, disordered folliculogenesis, and intrinsic insulin resistance managed per Monash/NHMRC guidelines.",
+        patho: "High LH/FSH ratio + hyperinsulinaemia co-stimulate ovarian theca androgens AND suppress hepatic SHBG → high free testosterone + unopposed oestrogen.",
+        pharm: "COCP 1st-line (raises SHBG + protects endometrium); Metformin for metabolic/cycle benefit; Letrozole 1st-line ovulation induction.",
+        au: "Exclude mimics (hCG, TSH, prolactin, 17-OHP). Never diagnose via pelvic US within 8 years of menarche! Ensure ≥4 bleeds/year.",
+        prompt: "Explain how hyperinsulinaemia worsens hyperandrogenism in PCOS through both the ovary and the liver."
       }
     ];
 
@@ -520,10 +864,17 @@
       activeCondition: null,
       cardIndex: 0,
       revealed: false,
-      tutorOpen: true,
+      tutorOpen: false,
+      visualsOpen: true,
+      afFactors: { H: true, A1: true },
+      t2dmNode: "pct",
+      hfPillar: "arni",
+      asthmaFlare: true,
+      corbChecks: {},
+      pcosNode: "ovary",
       cards: [
         {
-          id: 1, layer: "Foundation", domain: "Cardio", condition: "Atrial Fibrillation",
+          id: 1, conditionId: "af", layer: "Foundation", domain: "Cardio", condition: "Atrial Fibrillation",
           front: "Why does losing coordinated atrial contraction in AF rapidly worsen dyspnoea in HFpEF or mitral stenosis?",
           back: "Stiff ventricles or stenotic mitral valves rely heavily on the late diastolic 'atrial kick' (~15–20% of LV filling); losing it drops stroke volume and raises LA pressure into the pulmonary veins.",
           citation: "NHFA / CSANZ AF Guidelines",
@@ -531,15 +882,7 @@
           qa: []
         },
         {
-          id: 2, layer: "Exam", domain: "Cardio", condition: "Atrial Fibrillation",
-          front: "How does Australia's CHA2DS2-VA score differ from CHA2DS2-VASc, and when is a DOAC strongly recommended?",
-          back: "CHA2DS2-VA omits female sex ('Sc'). Oral anticoagulation (DOAC first-line) is strongly recommended at score ≥2 (consider at score 1).",
-          citation: "NHFA / CSANZ AF Guidelines",
-          terms: ["CHA2DS2-VA", "DOAC"],
-          qa: []
-        },
-        {
-          id: 3, layer: "Foundation", domain: "Endo", condition: "Type 2 Diabetes",
+          id: 2, conditionId: "t2dm", layer: "Foundation", domain: "Endo", condition: "Type 2 Diabetes",
           front: "How do SGLT2i reduce intraglomerular pressure and slow CKD progression regardless of eGFR?",
           back: "Blocking proximal Na+/glucose uptake increases NaCl delivery to the macula densa → restores tubuloglomerular feedback → constricts the afferent arteriole, lowering glomerular hyperfiltration.",
           citation: "AMH / Kidney Health Australia",
@@ -547,7 +890,15 @@
           qa: []
         },
         {
-          id: 4, layer: "Exam", domain: "Resp", condition: "CAP",
+          id: 3, conditionId: "af", layer: "Exam", domain: "Cardio", condition: "Atrial Fibrillation",
+          front: "How does Australia's CHA2DS2-VA score differ from CHA2DS2-VASc, and when is a DOAC strongly recommended?",
+          back: "CHA2DS2-VA omits female sex ('Sc'). Oral anticoagulation (DOAC first-line) is strongly recommended at score ≥2 (consider at score 1).",
+          citation: "NHFA / CSANZ AF Guidelines",
+          terms: ["CHA2DS2-VA", "DOAC"],
+          qa: []
+        },
+        {
+          id: 4, conditionId: "cap", layer: "Exam", domain: "Resp", condition: "CAP",
           front: "What are the 4 criteria of the eTG CORB pneumonia severity score, and what score mandates ED admission?",
           back: "Confusion, Oxygenation (SpO2 ≤90%), Respiratory rate ≥30/min, Blood pressure (SBP <90 or DBP ≤60). Score ≥2 = severe CAP → hospital.",
           citation: "eTG Antibiotic — CAP",
@@ -578,6 +929,166 @@
       state.toast = msg;
       render();
       setTimeout(() => { state.toast = null; render(); }, 2800);
+    }
+
+    function openLightbox(condId, idx) {
+      const p = (VISUAL_PLATES[condId] || [])[idx];
+      if (!p) return;
+      document.getElementById("lbKind").textContent = p.kind;
+      document.getElementById("lbTitle").textContent = p.title;
+      const wrap = document.getElementById("lbImgWrap");
+      wrap.className = `lightbox-img ${p.dark ? "dark-stage" : "light-stage"}`;
+      const img = document.getElementById("lbImg");
+      img.src = p.img;
+      img.alt = p.title;
+      document.getElementById("lbCaption").textContent = p.caption;
+      const src = document.getElementById("lbSource");
+      src.textContent = `Source: ${p.source} ↗`;
+      src.href = p.sourceUrl;
+      document.getElementById("lbLicense").textContent = p.license;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function renderInteractiveHtml(condId) {
+      if (condId === "af") {
+        const items = [
+          ["C", "C · HF (+1)", 1], ["H", "H · HTN (+1)", 1], ["A2", "A₂ ≥75 (+2)", 2],
+          ["D", "D · DM (+1)", 1], ["S2", "S₂ Stroke (+2)", 2], ["V", "V · Vasc (+1)", 1], ["A1", "A 65–74 (+1)", 1]
+        ];
+        const score = items.reduce((s, [k, , pts]) => s + (state.afFactors[k] ? pts : 0), 0);
+        const cls = score >= 2 ? "sage" : score === 1 ? "amber" : "";
+        const msg = score >= 2
+          ? `<strong>CHA2DS2-VA = ${score} → Anticoagulate (DOAC 1st-line)</strong> · Apixaban 5 mg BD / Rivaroxaban 20 mg daily (female sex NOT scored in Australia).`
+          : score === 1
+            ? `<strong>CHA2DS2-VA = 1 → Consider DOAC</strong> · Shared decision-making + fix modifiable HAS-BLED bleeding risks.`
+            : `<strong>CHA2DS2-VA = 0 → No anticoagulation</strong> · Aspirin is NOT recommended for AF stroke prevention.`;
+        return `
+          <div class="interactive-box">
+            <div class="row-between"><span class="eyebrow">Interactive Australian CHA2DS2-VA</span><span class="tag tag-accent">NHFA / CSANZ</span></div>
+            <svg viewBox="0 0 380 56" style="width:100%;height:auto;background:var(--card);border-radius:10px;border:1px solid var(--border);padding:2px;">
+              <path d="M 4 38 Q 12 34 20 40 Q 28 34 36 39 L 40 44 L 46 10 L 52 48 L 57 38 Q 70 34 84 40 Q 98 34 112 39 L 116 44 L 122 10 L 128 48 L 133 38 Q 142 35 150 40 L 154 44 L 160 10 L 166 48 L 171 38 Q 190 34 210 40 Q 230 34 252 39 Q 272 34 288 39 L 292 44 L 298 10 L 304 48 L 309 38 Q 332 34 356 40 L 376 38" fill="none" stroke="var(--crimson)" stroke-width="2.2" />
+              <text x="190" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--crimson)">AF: Absent P Waves · Irregularly Irregular R–R</text>
+            </svg>
+            <div class="row-wrap">
+              ${items.map(([k, lbl]) => `<button type="button" data-af-f="${k}" class="chip-toggle ${state.afFactors[k] ? "on" : ""}">${lbl}</button>`).join("")}
+            </div>
+            <div class="callout ${cls}">${msg}</div>
+          </div>
+        `;
+      }
+      if (condId === "t2dm") {
+        const nodes = {
+          pct: ["Proximal Tubule (SGLT2i)", "Blocks ~90% of glucose + Na+ uptake → glycosuria & natriuresis (also drops preload & BP)."],
+          md: ["Macula Densa (Salt Sensor)", "Restored distal NaCl delivery signals adenosine release → reactivates tubuloglomerular feedback (TGF)."],
+          aff: ["Afferent Arteriole (Inflow)", "Adenosine constricts the afferent arteriole → lowers intraglomerular pressure! Explains the benign 10–20% eGFR dip & CKD protection."],
+          eff: ["Efferent Arteriole (ACEi/ARB)", "ACEi/ARBs dilate the exit arteriole — synergistic pressure relief when paired with SGLT2i!"]
+        };
+        const [t, b] = nodes[state.t2dmNode];
+        return `
+          <div class="interactive-box">
+            <div class="row-between"><span class="eyebrow">Interactive Nephron · SGLT2i TGF</span><span class="tag tag-accent">ADS / KHA</span></div>
+            <div class="row-wrap">
+              ${Object.keys(nodes).map(k => `<button type="button" data-t2dm-n="${k}" class="chip-toggle ${state.t2dmNode === k ? "on" : ""}">${nodes[k][0].split(" (")[0]}</button>`).join("")}
+            </div>
+            <div class="callout"><strong>${t}:</strong> ${b}</div>
+          </div>
+        `;
+      }
+      if (condId === "hf") {
+        const p = {
+          arni: ["1. ARNI / ACEi", "Blocks Ang II + neprilysin preserves natriuretic peptides. CRITICAL: 36-hour washout switching ACEi → ARNI (bradykinin angioedema)!"],
+          bb: ["2. HF Beta-Blocker", "Bisoprolol/carvedilol/metoprolol CR blunt toxic sympathetic overdrive. Start ONLY once euvolaemic!"],
+          mra: ["3. MRA", "Spironolactone/eplerenone block aldosterone fibrosis & Na+ retention. Monitor K+ (<5.5) and eGFR."],
+          sglt2: ["4. SGLT2i", "Dapagliflozin/empagliflozin cut mortality/hospitalisation in BOTH HFrEF AND HFpEF — even without diabetes!"]
+        };
+        const [t, b] = p[state.hfPillar];
+        return `
+          <div class="interactive-box">
+            <div class="row-between"><span class="eyebrow">Interactive 4-Pillar HFrEF Map</span><span class="tag tag-sage">NHFA</span></div>
+            <div class="row-wrap">
+              ${Object.keys(p).map(k => `<button type="button" data-hf-p="${k}" class="chip-toggle ${state.hfPillar === k ? "on" : ""}">${p[k][0]}</button>`).join("")}
+            </div>
+            <div class="callout sage"><strong>${t}:</strong> ${b}</div>
+          </div>
+        `;
+      }
+      if (condId === "asthma") {
+        return `
+          <div class="interactive-box">
+            <div class="row-between">
+              <span class="eyebrow">Interactive Airway &amp; AU AIR/MART</span>
+              <div class="row-wrap">
+                <button type="button" data-asthma-f="0" class="chip-toggle ${!state.asthmaFlare ? "on" : ""}">Normal</button>
+                <button type="button" data-asthma-f="1" class="chip-toggle ${state.asthmaFlare ? "on" : ""}">Flare</button>
+              </div>
+            </div>
+            <div class="callout ${state.asthmaFlare ? "crimson" : "sage"}">
+              ${state.asthmaFlare
+                ? "<strong>Asthma Flare:</strong> Smooth muscle spasm + mucosal oedema + mucus plugging. Australian Asthma Handbook Step 1–2: <strong>as-needed budesonide/formoterol</strong> (treats inflammation + gives 1–3 min relief)!"
+                : "<strong>Normal Open Airway:</strong> Spirometry confirms asthma when post-salbutamol FEV1 rises <strong>≥12% AND ≥200 mL</strong>."}
+            </div>
+          </div>
+        `;
+      }
+      if (condId === "cap") {
+        const items = [["C", "Confusion"], ["O", "SpO2 ≤90%"], ["R", "RR ≥30"], ["B", "BP <90/60"]];
+        const score = items.filter(([k]) => state.corbChecks[k]).length;
+        return `
+          <div class="interactive-box">
+            <div class="row-between"><span class="eyebrow">Interactive eTG CORB Triage</span><span class="tag tag-accent">eTG CAP</span></div>
+            <div class="row-wrap">
+              ${items.map(([k, lbl]) => `<button type="button" data-corb="${k}" class="chip-toggle ${state.corbChecks[k] ? "on" : ""}">${k} · ${lbl}</button>`).join("")}
+            </div>
+            <div class="callout ${score >= 2 ? "crimson" : "sage"}">
+              ${score >= 2
+                ? `<strong>CORB = ${score}/4 → SEVERE CAP · Hospital / ED Transfer</strong> (IV ceftriaxone + azithromycin + O2).`
+                : `<strong>CORB = ${score}/4 → Mild Outpatient CAP:</strong> Amoxicillin 1 g PO TDS × 5d (or Doxycycline 100 mg BD × 5d). Review 48h + repeat CXR 6–8 wks if ≥50/smoker.`}
+            </div>
+          </div>
+        `;
+      }
+      if (condId === "pcos") {
+        const nodes = {
+          hpo: ["Pituitary (LH↑/FSH↓)", "High-frequency GnRH pulsing boosts LH (androgen drive) while low relative FSH arrests follicles."],
+          ovary: ["Ovarian Theca", "LH + hyperinsulinaemia co-stimulate androgen excess → hirsutism, acne, arrested antral follicles."],
+          liver: ["Liver (SHBG↓)", "High insulin suppresses hepatic SHBG → more FREE testosterone. COCP oestrogen raises SHBG back up!"],
+          endo: ["Endometrium", "Anovulation = unopposed oestrogen → cancer risk! Ensure ≥4 bleeds/yr (COCP/LNG-IUD). Letrozole = 1st-line fertility."]
+        };
+        const [t, b] = nodes[state.pcosNode];
+        return `
+          <div class="interactive-box">
+            <div class="row-between"><span class="eyebrow">Interactive PCOS Dual-Hit Pathway</span><span class="tag tag-accent">Monash / NHMRC</span></div>
+            <div class="row-wrap">
+              ${Object.keys(nodes).map(k => `<button type="button" data-pcos-n="${k}" class="chip-toggle ${state.pcosNode === k ? "on" : ""}">${nodes[k][0].split(" (")[0]}</button>`).join("")}
+            </div>
+            <div class="callout"><strong>${t}:</strong> ${b}</div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function renderPlatesHtml(condId, horizontal) {
+      const plates = VISUAL_PLATES[condId] || [];
+      if (!plates.length) return "";
+      const cards = plates.map((p, idx) => `
+        <figure class="plate-card ${horizontal ? "" : "full"}" style="margin:0;">
+          <div class="plate-stage ${p.dark ? "dark-stage" : "light-stage"}" data-lb-cond="${condId}" data-lb-idx="${idx}">
+            <img src="${p.img}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" />
+            <span class="zoom-badge">Tap to Zoom</span>
+          </div>
+          <figcaption class="plate-meta">
+            <div><span class="tag ${p.dark ? "tag-sage" : ""}">${esc(p.kind)}</span></div>
+            <div class="plate-title">${esc(p.title)}</div>
+            <p class="plate-caption">${esc(p.caption)}</p>
+            <div class="plate-attr">
+              <a class="src-link" href="${p.sourceUrl}" target="_blank" rel="noreferrer">${esc(p.source)} ↗</a>
+              <span class="mono">${esc(p.license)}</span>
+            </div>
+          </figcaption>
+        </figure>
+      `).join("");
+      return horizontal ? `<div class="visual-strip">${cards}</div>` : `<div style="display:flex;flex-direction:column;gap:12px;">${cards}</div>`;
     }
 
     function askOnCard(card, qText) {
@@ -625,6 +1136,7 @@
         `;
       }
 
+      const platesCount = (VISUAL_PLATES[card.conditionId] || []).length + 1;
       const qaHtml = card.qa.map((item, idx) => `
         <div class="subtle-box" style="display:flex;flex-direction:column;gap:6px;">
           <div style="font-size:13px;font-weight:700;">Q: ${esc(item.q)}</div>
@@ -640,11 +1152,16 @@
         <div class="row-between">
           <div>
             <div class="eyebrow">FSRS-5 Recall Studio</div>
-            <div class="muted" style="font-size:12.5px;">${rem} due · tap any acronym to ask inline</div>
+            <div class="muted" style="font-size:12px;">${rem} due · tap terms or sourced diagrams</div>
           </div>
-          <button id="toggleTutor" class="${state.tutorOpen ? "btn-sm-primary" : "btn-sm"}">
-            Ask Tutor${card.qa.length ? ` (${card.qa.length})` : ""}
-          </button>
+          <div class="row-wrap">
+            <button id="toggleVisuals" class="${state.visualsOpen ? "btn-sm-primary" : "btn-sm"}">
+              Visuals (${platesCount})
+            </button>
+            <button id="toggleTutor" class="${state.tutorOpen ? "btn-sm-primary" : "btn-sm"}">
+              Ask${card.qa.length ? ` (${card.qa.length})` : ""}
+            </button>
+          </div>
         </div>
 
         <article class="card">
@@ -668,6 +1185,17 @@
               <div class="mono muted" style="font-size:11.5px;">Source: ${esc(card.citation)}</div>
             </div>
           ` : `<button id="revealBtn" class="btn-primary">Reveal Answer</button>`}
+
+          ${state.visualsOpen && card.conditionId ? `
+            <div class="divider" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="row-between">
+                <div class="eyebrow">Sourced Diagrams &amp; Visual Explainers</div>
+                <span class="muted" style="font-size:11px;">Swipe plates · tap to zoom</span>
+              </div>
+              ${renderInteractiveHtml(card.conditionId)}
+              ${renderPlatesHtml(card.conditionId, true)}
+            </div>
+          ` : ""}
 
           ${state.tutorOpen ? `
             <div class="divider" style="display:flex;flex-direction:column;gap:10px;">
@@ -703,7 +1231,7 @@
           <button data-jump="review" class="card" style="text-align:left;gap:4px;">
             <span class="muted" style="font-size:12px;">FSRS Due Now</span>
             <span class="mono" style="font-size:26px;font-weight:700;">${rem}</span>
-            <span style="font-size:12px;color:var(--accent);font-weight:600;">Tap to review →</span>
+            <span style="font-size:12px;color:var(--accent);font-weight:600;">Visuals + Tutor →</span>
           </button>
           <button data-jump="exams" class="card" style="text-align:left;gap:4px;">
             <span class="muted" style="font-size:12px;">5-Min Sprint</span>
@@ -714,13 +1242,13 @@
         <section class="card">
           <div class="row-between">
             <h2>Priority Study Queue</h2>
-            <span class="muted" style="font-size:12px;">Shift-boosted</span>
+            <span class="muted" style="font-size:12px;">Sourced visuals ready</span>
           </div>
           ${CONDITIONS.map((c, idx) => `
             <button data-open-cond="${c.id}" style="border:none;background:transparent;padding:${idx ? "12px 0 0" : "0"};border-top:${idx ? "1px solid var(--border)" : "none"};text-align:left;display:flex;flex-direction:column;gap:8px;width:100%;">
               <div class="row-between">
                 <span class="serif" style="font-size:17px;font-weight:500;">${c.name}</span>
-                <span class="tag tag-accent">${c.shift} shifts</span>
+                <span class="tag tag-accent">${(VISUAL_PLATES[c.id] || []).length + 1} visuals</span>
               </div>
               <div class="grid-2" style="font-size:11.5px;color:var(--muted);">
                 <div>
@@ -744,9 +1272,17 @@
         return `
           <button id="backMap" class="btn-sm" style="align-self:flex-start;">← Back to RACGP Map</button>
           <div>
-            <div class="eyebrow">${c.domain} · First-Principles Studio</div>
+            <div class="eyebrow">${c.domain} · Visual &amp; First-Principles Studio</div>
             <h1>${c.name}</h1>
           </div>
+          <section class="card">
+            <div class="row-between">
+              <div class="eyebrow">Sourced Diagrams &amp; Visual Explainers</div>
+              <span class="tag tag-sage">OpenStax · Blausen · NIH</span>
+            </div>
+            ${renderInteractiveHtml(c.id)}
+            ${renderPlatesHtml(c.id, false)}
+          </section>
           <article class="card">
             <p class="serif" style="margin:0;font-size:17px;line-height:1.5;border-left:3px solid var(--accent);padding-left:12px;">${c.summary}</p>
             <div class="divider">
@@ -774,14 +1310,14 @@
       return `
         <div>
           <div class="eyebrow">17 RACGP Domains · 68 Conditions</div>
-          <h1>Curriculum Mastery Map</h1>
-          <p class="muted" style="margin:4px 0 0;">Tap a condition to open its First-Principles Primer &amp; Feynman lab.</p>
+          <h1>Curriculum &amp; Visual Course</h1>
+          <p class="muted" style="margin:4px 0 0;">Tap any condition to view its sourced OpenStax/Blausen/NIH diagrams, clinical imaging, and interactive explainers.</p>
         </div>
         ${CONDITIONS.map(c => `
           <button data-open-cond="${c.id}" class="card" style="text-align:left;width:100%;">
             <div class="row-between">
               <span class="tag">${c.domain}</span>
-              <span class="tag tag-sage">Primer ready</span>
+              <span class="tag tag-accent">${(VISUAL_PLATES[c.id] || []).length + 1} sourced visuals</span>
             </div>
             <div class="serif" style="font-size:19px;font-weight:500;">${c.name}</div>
             <div class="grid-2 muted" style="font-size:12.5px;">
@@ -896,10 +1432,33 @@
     function bind() {
       document.querySelectorAll("[data-jump]").forEach(el => { el.onclick = () => { state.tab = el.getAttribute("data-jump"); render(); }; });
       document.querySelectorAll("[data-open-cond]").forEach(el => {
-        el.onclick = () => { state.activeCondition = el.getAttribute("data-open-cond"); state.tab = "curriculum"; state.feynmanFeedback = null; render(); };
+        el.onclick = () => { state.activeCondition = el.getAttribute("data-open-cond"); state.tab = "curriculum"; state.feynmanFeedback = null; render(); window.scrollTo(0, 0); };
       });
       const backMap = document.getElementById("backMap");
       if (backMap) backMap.onclick = () => { state.activeCondition = null; render(); };
+
+      // Lightbox triggers
+      document.querySelectorAll("[data-lb-cond]").forEach(el => {
+        el.onclick = () => openLightbox(el.getAttribute("data-lb-cond"), Number(el.getAttribute("data-lb-idx")));
+      });
+
+      // Interactive visual controls
+      document.querySelectorAll("[data-af-f]").forEach(el => {
+        el.onclick = () => {
+          const k = el.getAttribute("data-af-f");
+          state.afFactors[k] = !state.afFactors[k];
+          if (k === "A2" && state.afFactors.A2) state.afFactors.A1 = false;
+          if (k === "A1" && state.afFactors.A1) state.afFactors.A2 = false;
+          render();
+        };
+      });
+      document.querySelectorAll("[data-t2dm-n]").forEach(el => { el.onclick = () => { state.t2dmNode = el.getAttribute("data-t2dm-n"); render(); }; });
+      document.querySelectorAll("[data-hf-p]").forEach(el => { el.onclick = () => { state.hfPillar = el.getAttribute("data-hf-p"); render(); }; });
+      document.querySelectorAll("[data-asthma-f]").forEach(el => { el.onclick = () => { state.asthmaFlare = el.getAttribute("data-asthma-f") === "1"; render(); }; });
+      document.querySelectorAll("[data-corb]").forEach(el => {
+        el.onclick = () => { const k = el.getAttribute("data-corb"); state.corbChecks[k] = !state.corbChecks[k]; render(); };
+      });
+      document.querySelectorAll("[data-pcos-n]").forEach(el => { el.onclick = () => { state.pcosNode = el.getAttribute("data-pcos-n"); render(); }; });
 
       const fBox = document.getElementById("feynmanBox");
       if (fBox) fBox.oninput = (e) => { state.feynmanInput = e.target.value; };
@@ -909,6 +1468,8 @@
         render();
       };
 
+      const togV = document.getElementById("toggleVisuals");
+      if (togV) togV.onclick = () => { state.visualsOpen = !state.visualsOpen; render(); };
       const tog = document.getElementById("toggleTutor");
       if (tog) tog.onclick = () => { state.tutorOpen = !state.tutorOpen; render(); };
       const rev = document.getElementById("revealBtn");
@@ -925,7 +1486,7 @@
           const qa = card.qa[Number(el.getAttribute("data-save-qa"))];
           if (qa && qa.suggested) {
             state.cards.push({
-              id: Date.now(), layer: "Foundation", domain: card.domain, condition: card.condition,
+              id: Date.now(), conditionId: card.conditionId, layer: "Foundation", domain: card.domain, condition: card.condition,
               front: qa.suggested.front, back: qa.suggested.back, citation: "Saved from Card Tutor", terms: [], qa: []
             });
             showToast("Saved as a linked Foundation FSRS card!");
@@ -984,7 +1545,7 @@
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => { state.tab = btn.getAttribute("data-tab"); render(); };
+      btn.onclick = () => { state.tab = btn.getAttribute("data-tab"); render(); window.scrollTo(0, 0); };
     });
 
     document.getElementById("themeBtn").onclick = () => {
@@ -992,6 +1553,10 @@
       document.documentElement.setAttribute("data-theme", state.theme);
       document.getElementById("themeBtn").textContent = state.theme === "light" ? "Dark" : "Light";
     };
+
+    const lightbox = document.getElementById("lightbox");
+    document.getElementById("lbClose").onclick = () => lightbox.classList.remove("open");
+    lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
 
     const kbSheet = document.getElementById("kbSheet");
     const kbSheetInput = document.getElementById("kbSheetInput");
