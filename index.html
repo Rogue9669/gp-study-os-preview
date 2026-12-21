@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F6B5E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>GP Study OS — Mobile Interactive Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --subtle: #f1eee7;
+      --hover: #e9e5dc;
+      --ink: #1c1917;
+      --ink-2: #57534e;
+      --muted: #78716c;
+      --border: rgba(28, 25, 23, 0.10);
+      --border-strong: rgba(28, 25, 23, 0.18);
+
+      --accent: #0f6b5e;
+      --accent-ink: #f8faf9;
+      --accent-soft: rgba(15, 107, 94, 0.10);
+      --sage: #1e7a4c;
+      --sage-soft: rgba(30, 122, 76, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --crimson: #b91c1c;
+      --crimson-soft: rgba(185, 28, 28, 0.11);
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #101211;
+      --card: #171a18;
+      --subtle: #1f2321;
+      --hover: #272c29;
+      --ink: #eceae4;
+      --ink-2: #a8a49c;
+      --muted: #7c7870;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --accent: #2ec4b0;
+      --accent-ink: #081c18;
+      --accent-soft: rgba(46, 196, 176, 0.13);
+      --sage: #4ade80;
+      --sage-soft: rgba(74, 222, 128, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --crimson: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .serif { font-family: var(--font-serif); letter-spacing: -0.02em; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    @media (min-width: 640px) {
+      .shell { padding: 18px 14px; }
+      .frame {
+        min-height: calc(100vh - 36px);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+      }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--accent); color: var(--accent-ink);
+      display: grid; place-items: center;
+      font-family: var(--font-serif); font-weight: 700; font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-family: var(--font-serif); font-weight: 600; font-size: 17px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-btn:active { transform: translateY(1px); }
+
+    .screen {
+      flex: 1;
+      padding: 16px 15px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    h1 { margin: 2px 0 0; font-family: var(--font-serif); font-size: 25px; line-height: 1.18; font-weight: 500; }
+    h2 { margin: 0; font-family: var(--font-serif); font-size: 19px; line-height: 1.25; font-weight: 500; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subtle-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--ink-2);
+    }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); }
+    .tag-sage { background: var(--sage-soft); color: var(--sage); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-crimson { background: var(--crimson-soft); color: var(--crimson); }
+
+    .term-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .term-chip:active { transform: scale(0.97); }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+    }
+    .btn-sm {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-sm-primary {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .input:focus, .textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .bar-track { height: 5px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .bar-f { height: 100%; background: var(--accent); }
+    .bar-e { height: 100%; background: var(--sage); }
+
+    .rating-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav { position: sticky; left: auto; transform: none; max-width: none; }
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-ico { font-size: 17px; line-height: 1; }
+    .badge {
+      position: absolute;
+      top: 2px;
+      right: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82vh;
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .toast {
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .divider { border-top: 1px solid var(--border); padding-top: 12px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .ink2 { color: var(--ink-2); font-size: 13.5px; }
+
+    .mcq-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .mcq-btn.ok { border-color: var(--sage); background: var(--sage-soft); color: var(--sage); font-weight: 600; }
+    .mcq-btn.bad { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">GP</div>
+          <div>
+            <div class="brand-title">GP Study OS</div>
+            <div class="brand-sub">FRACGP · Mobile Preview</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="themeBtn" type="button" class="pill-btn" aria-label="Toggle theme">Dark</button>
+          <button id="kbBtn" type="button" class="pill-btn">KB</button>
+        </div>
+      </header>
+
+      <main id="screen" class="screen"></main>
+
+      <nav class="bottom-nav" aria-label="App navigation">
+        <button data-tab="today" class="nav-btn"><span class="nav-ico">◎</span><span>Today</span></button>
+        <button data-tab="curriculum" class="nav-btn"><span class="nav-ico">▤</span><span>Map</span></button>
+        <button data-tab="review" class="nav-btn">
+          <span class="nav-ico">❏</span><span>Review</span><span id="dueBadge" class="badge">4</span>
+        </button>
+        <button data-tab="exams" class="nav-btn"><span class="nav-ico">✎</span><span>Exams</span></button>
+        <button data-tab="kb" class="nav-btn"><span class="nav-ico">☁</span><span>KB</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Quick KB Bottom Sheet -->
+  <div id="kbSheet" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="row-between" style="padding:14px 16px;border-bottom:1px solid var(--border);">
+        <div>
+          <div class="serif" style="font-size:18px;font-weight:600;">Australian Clinical KB</div>
+          <div class="muted" style="font-size:12px;">RACGP · eTG · AMH · PBS (Google Drive sync)</div>
+        </div>
+        <button id="kbClose" type="button" class="btn-sm">Close</button>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+        <input id="kbSheetInput" class="input" type="search" placeholder="Search HFpEF, apixaban, CAP, NBCSP…" />
+      </div>
+      <div id="kbSheetList" style="padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const GLOSSARY = {
+      "HFpEF": {
+        expansion: "Heart Failure with Preserved Ejection Fraction (LVEF ≥50%)",
+        body: "The heart muscle squeezes normally, but the left ventricle is stiff and thick (diastolic dysfunction — chronic HTN, ageing, obesity, AF). Pressure backs up into the left atrium and lungs. Australian mainstay: SGLT2i (empagliflozin/dapagliflozin) + loop diuretics for congestion + BP/AF control.",
+        source: "NHFA Heart Failure Guidelines"
+      },
+      "Atrial kick": {
+        expansion: "Late diastolic LV filling contributed by atrial systole (~15–20%)",
+        body: "Roughly 80% of LV filling is passive when the mitral valve opens, and the final 15–20% is pushed in by coordinated atrial contraction. In stiff ventricles (HFpEF/LVH) or mitral stenosis, losing this kick in AF abruptly drops cardiac output and spikes pulmonary venous pressure.",
+        source: "First-Principles Cardiovascular Physiology"
+      },
+      "CHA2DS2-VA": {
+        expansion: "Australian sexless stroke-risk score in non-valvular AF",
+        body: "C (HF=1), H (HTN=1), A2 (Age ≥75=2), D (Diabetes=1), S2 (Stroke/TIA=2), V (Vascular=1), A (Age 65–74=1). Australia omits female sex ('Sc'). Score ≥2 = strongly recommend DOAC; score 1 = consider.",
+        source: "NHFA / CSANZ AF Guidelines"
+      },
+      "DOAC": {
+        expansion: "Direct Oral Anticoagulant (apixaban, rivaroxaban, dabigatran)",
+        body: "Inhibits Factor Xa (apixaban/rivaroxaban) or thrombin (dabigatran). First-line in non-valvular AF (lower intracranial bleed risk than warfarin), but CONTRAINDICATED in mechanical valves or moderate–severe mitral stenosis.",
+        source: "AMH — Anticoagulants"
+      },
+      "SGLT2i": {
+        expansion: "Sodium–Glucose Cotransporter-2 Inhibitor (empagliflozin, dapagliflozin)",
+        body: "Blocks proximal renal tubule glucose + Na+ reabsorption → glycosuria & natriuresis. Restores tubuloglomerular feedback (afferent arteriole constriction → lower intraglomerular pressure), giving CKD & HF benefit independent of HbA1c. Hold during illness/fasting/3 days pre-op (euglycaemic DKA).",
+        source: "AMH / ADS T2DM Algorithm"
+      },
+      "Tubuloglomerular feedback": {
+        expansion: "Macula densa autoregulation of afferent arteriole tone",
+        body: "In diabetes, proximal SGLT2 over-reabsorbs Na+, tricking the macula densa into sensing low flow → dilates afferent arteriole → high glomerular pressure. SGLT2i restore NaCl delivery → constrict afferent arteriole → protect nephrons.",
+        source: "First-Principles Renal Physiology"
+      },
+      "eGFR": {
+        expansion: "Estimated Glomerular Filtration Rate (mL/min/1.73m²)",
+        body: "Kidney filtration estimate from creatinine, age, sex. GP thresholds: metformin reduce at 30–45, stop <30; use Cockcroft–Gault CrCl specifically for DOAC dosing.",
+        source: "Kidney Health Australia / AMH"
+      },
+      "CORB": {
+        expansion: "Australian eTG Pneumonia Severity Score",
+        body: "Confusion, Oxygenation (SpO2 ≤90%), Respiratory rate ≥30/min, Blood pressure (SBP <90 or DBP ≤60). Score ≥2 = severe CAP → hospital admission.",
+        source: "eTG Antibiotic — CAP"
+      }
+    };
+
+    const KB_DOCS = [
+      { source: "RACGP", title: "Red Book 10th Ed — Bowel & CVD Screening", excerpt: "NBCSP ages 45–74 biennial iFOBT (45–49 opt-in). Aus CVD Risk Calculator from age 45 (age 30 for Aboriginal & Torres Strait Islander adults)." },
+      { source: "eTG", title: "Community-Acquired Pneumonia (Adults)", excerpt: "Mild outpatient CAP: amoxicillin 1 g PO TDS for 5 days (or doxycycline 100 mg BD × 5d if atypical/penicillin-allergic). Review in 48h; repeat CXR at 6–8 weeks if smoker or ≥50 yrs." },
+      { source: "AMH", title: "Apixaban Dosing & Renal Cutoffs", excerpt: "AF: 5 mg BD. Reduce to 2.5 mg BD only if ≥2 of: age ≥80, weight ≤60 kg, creatinine ≥133 µmol/L (or CrCl 15–29 mL/min)." },
+      { source: "NHFA", title: "Atrial Fibrillation & Heart Failure", excerpt: "Australia uses sexless CHA2DS2-VA. HFrEF 4 pillars: ARNI/ACEi, HF beta-blocker, MRA, SGLT2i. HFpEF: SGLT2i + loop diuretics for congestion." }
+    ];
+
+    const CONDITIONS = [
+      {
+        id: "af", domain: "Cardio", name: "Atrial Fibrillation", found: 62, exam: 55, shift: 3,
+        summary: "Chaotic atrial activation causing loss of atrial kick, irregular ventricular rate, and left atrial appendage thrombus risk.",
+        patho: "Pulmonary vein ectopic firing creates re-entry wavelets → no coordinated atrial systole → 15–20% drop in LV filling ('atrial kick') + LAA blood stasis.",
+        pharm: "DOACs (apixaban 5 mg BD) first-line in non-valvular AF. Never use DOACs in mechanical valves or moderate–severe mitral stenosis. Avoid verapamil in HFrEF or WPW.",
+        au: "Australia uses sexless CHA2DS2-VA (score ≥2 = anticoagulate). High HAS-BLED = fix modifiable bleeding risks; never withhold anticoagulation on score alone.",
+        prompt: "Why does Australia use sexless CHA2DS2-VA instead of CHA2DS2-VASc, and how does HAS-BLED change your management?"
+      },
+      {
+        id: "t2dm", domain: "Endo", name: "Type 2 Diabetes Mellitus", found: 48, exam: 40, shift: 2,
+        summary: "Progressive beta-cell exhaustion on peripheral insulin resistance; Australian care prioritises cardiorenal protection (SGLT2i / GLP-1 RA).",
+        patho: "Visceral adiposity impairs skeletal muscle glucose uptake & hepatic insulin suppression → chronic hyperglycaemia → AGEs & microvascular damage.",
+        pharm: "Metformin 1st-line (stop eGFR <30). SGLT2i protect kidney & heart independent of HbA1c — counsel SADMANS sick-day plan & hold 3 days pre-op (euglycaemic DKA!).",
+        au: "Diagnosis: HbA1c ≥6.5% (48 mmol/mol) or fasting ≥7.0 mmol/L (2 concordant tests if asymptomatic). Target HbA1c ≤7.0% for most adults.",
+        prompt: "How do SGLT2 inhibitors protect the nephron even when HbA1c barely changes?"
+      },
+      {
+        id: "cap", domain: "Resp", name: "Community-Acquired Pneumonia", found: 70, exam: 65, shift: 1,
+        summary: "Acute alveolar consolidation stratified strictly by CORB severity under eTG to prevent unnecessary broad-spectrum prescribing.",
+        patho: "Alveolar neutrophil exudate causes V/Q mismatch (intrapulmonary shunt) → hypoxaemia, focal crackles, bronchial breathing.",
+        pharm: "eTG mild CAP: Amoxicillin 1 g PO TDS × 5 days (or doxycycline 100 mg BD × 5 days if atypical/penicillin-allergic). Avoid Augmentin/cephalexin routinely.",
+        au: "CORB ≥2 → hospital. Review at 48h. Repeat CXR at 6–8 weeks in smokers / age ≥50 to exclude obstructing lung malignancy.",
+        prompt: "Why does eTG choose high-dose amoxicillin (1 g TDS) rather than cephalexin or amoxicillin-clavulanate for mild CAP?"
+      }
+    ];
+
+    const state = {
+      tab: "review",
+      theme: "light",
+      activeCondition: null,
+      cardIndex: 0,
+      revealed: false,
+      tutorOpen: true,
+      cards: [
+        {
+          id: 1, layer: "Foundation", domain: "Cardio", condition: "Atrial Fibrillation",
+          front: "Why does losing coordinated atrial contraction in AF rapidly worsen dyspnoea in HFpEF or mitral stenosis?",
+          back: "Stiff ventricles or stenotic mitral valves rely heavily on the late diastolic 'atrial kick' (~15–20% of LV filling); losing it drops stroke volume and raises LA pressure into the pulmonary veins.",
+          citation: "NHFA / CSANZ AF Guidelines",
+          terms: ["HFpEF", "Atrial kick"],
+          qa: []
+        },
+        {
+          id: 2, layer: "Exam", domain: "Cardio", condition: "Atrial Fibrillation",
+          front: "How does Australia's CHA2DS2-VA score differ from CHA2DS2-VASc, and when is a DOAC strongly recommended?",
+          back: "CHA2DS2-VA omits female sex ('Sc'). Oral anticoagulation (DOAC first-line) is strongly recommended at score ≥2 (consider at score 1).",
+          citation: "NHFA / CSANZ AF Guidelines",
+          terms: ["CHA2DS2-VA", "DOAC"],
+          qa: []
+        },
+        {
+          id: 3, layer: "Foundation", domain: "Endo", condition: "Type 2 Diabetes",
+          front: "How do SGLT2i reduce intraglomerular pressure and slow CKD progression regardless of eGFR?",
+          back: "Blocking proximal Na+/glucose uptake increases NaCl delivery to the macula densa → restores tubuloglomerular feedback → constricts the afferent arteriole, lowering glomerular hyperfiltration.",
+          citation: "AMH / Kidney Health Australia",
+          terms: ["SGLT2i", "Tubuloglomerular feedback", "eGFR"],
+          qa: []
+        },
+        {
+          id: 4, layer: "Exam", domain: "Resp", condition: "CAP",
+          front: "What are the 4 criteria of the eTG CORB pneumonia severity score, and what score mandates ED admission?",
+          back: "Confusion, Oxygenation (SpO2 ≤90%), Respiratory rate ≥30/min, Blood pressure (SBP <90 or DBP ≤60). Score ≥2 = severe CAP → hospital.",
+          citation: "eTG Antibiotic — CAP",
+          terms: ["CORB"],
+          qa: []
+        }
+      ],
+      examSub: "KFP",
+      kfpText: "Chest X-ray\nRespiratory viral PCR",
+      kfpGraded: null,
+      aktPicked: null,
+      cceSec: 300,
+      cceRunning: false,
+      ccePhase: "Reading (5m)",
+      kbQuery: "",
+      feynmanInput: "",
+      feynmanFeedback: null,
+      toast: null
+    };
+
+    let cceTimer = null;
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = null; render(); }, 2800);
+    }
+
+    function askOnCard(card, qText) {
+      const q = qText.trim();
+      if (!q) return;
+      let hit = null;
+      for (const [term, info] of Object.entries(GLOSSARY)) {
+        if (q.toLowerCase().includes(term.toLowerCase())) {
+          hit = { term, ...info };
+          break;
+        }
+      }
+      if (hit) {
+        card.qa.push({
+          q,
+          a: `${hit.term} = ${hit.expansion}.\n${hit.body}`,
+          source: hit.source,
+          suggested: {
+            front: `What does ${hit.term} stand for and why does it matter in Australian GP practice?`,
+            back: `${hit.expansion}. ${hit.body.slice(0, 180)}…`
+          }
+        });
+      } else {
+        card.qa.push({
+          q,
+          a: `Context (${card.condition}): ${card.back}\n\n(On your live Proxmox server, Gemini / Ollama answers any open-ended follow-up grounded directly in your synced RACGP/eTG/AMH PDFs!)`,
+          source: card.citation,
+          suggested: { front: q, back: card.back }
+        });
+      }
+      state.tutorOpen = true;
+      render();
+    }
+
+    function renderReview() {
+      const rem = state.cards.length - state.cardIndex;
+      const card = state.cards[state.cardIndex];
+      if (!card) {
+        return `
+          <div class="card" style="text-align:center;padding:28px 18px;">
+            <h2 style="font-size:24px;">Session complete</h2>
+            <p class="muted" style="margin:0;">All due cards scheduled cleanly with FSRS-5.</p>
+            <button id="restartDeck" class="btn-primary">Restart Demo Deck</button>
+          </div>
+        `;
+      }
+
+      const qaHtml = card.qa.map((item, idx) => `
+        <div class="subtle-box" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:13px;font-weight:700;">Q: ${esc(item.q)}</div>
+          <div class="ink2" style="white-space:pre-line;font-size:13px;line-height:1.55;">${esc(item.a)}</div>
+          <div class="row-between" style="margin-top:2px;">
+            <span class="mono muted" style="font-size:11px;">${esc(item.source)}</span>
+            ${item.suggested ? `<button data-save-qa="${idx}" class="btn-sm">+ Save Card</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">FSRS-5 Recall Studio</div>
+            <div class="muted" style="font-size:12.5px;">${rem} due · tap any acronym to ask inline</div>
+          </div>
+          <button id="toggleTutor" class="${state.tutorOpen ? "btn-sm-primary" : "btn-sm"}">
+            Ask Tutor${card.qa.length ? ` (${card.qa.length})` : ""}
+          </button>
+        </div>
+
+        <article class="card">
+          <div class="row-wrap">
+            <span class="tag ${card.layer === "Foundation" ? "tag-accent" : "tag-sage"}">${card.layer}</span>
+            <span class="tag">${card.domain} · ${card.condition}</span>
+          </div>
+
+          <div class="serif" style="font-size:21px;line-height:1.38;font-weight:500;">${esc(card.front)}</div>
+
+          ${card.terms.length ? `
+            <div class="row-wrap">
+              <span class="muted" style="font-size:12px;">Tap to explain:</span>
+              ${card.terms.map(t => `<button data-explain="${esc(t)}" class="term-chip">? ${esc(t)}</button>`).join("")}
+            </div>
+          ` : ""}
+
+          ${state.revealed ? `
+            <div class="divider" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:14.5px;font-weight:500;line-height:1.6;">${esc(card.back)}</div>
+              <div class="mono muted" style="font-size:11.5px;">Source: ${esc(card.citation)}</div>
+            </div>
+          ` : `<button id="revealBtn" class="btn-primary">Reveal Answer</button>`}
+
+          ${state.tutorOpen ? `
+            <div class="divider" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="eyebrow">Ask Inside This Card</div>
+              ${qaHtml || `<div class="muted" style="font-size:12.5px;">Tap <strong>? ${card.terms[0] || "HFpEF"}</strong> above or type any follow-up question below — zero context switching.</div>`}
+              <form id="askForm" style="display:flex;gap:8px;">
+                <input id="askInput" class="input" type="text" placeholder="Ask about a term, acronym, or why…" />
+                <button type="submit" class="btn-sm-primary" style="flex-shrink:0;">Ask</button>
+              </form>
+            </div>
+          ` : ""}
+        </article>
+
+        ${state.revealed ? `
+          <div class="grid-4">
+            <button data-rate="1" class="rating-btn"><strong style="font-size:13px;color:var(--crimson);">Again</strong><span class="mono muted" style="font-size:11px;">&lt;1m</span></button>
+            <button data-rate="2" class="rating-btn"><strong style="font-size:13px;color:var(--amber);">Hard</strong><span class="mono muted" style="font-size:11px;">6m</span></button>
+            <button data-rate="3" class="rating-btn"><strong style="font-size:13px;color:var(--accent);">Good</strong><span class="mono muted" style="font-size:11px;">1d</span></button>
+            <button data-rate="4" class="rating-btn"><strong style="font-size:13px;color:var(--sage);">Easy</strong><span class="mono muted" style="font-size:11px;">14d</span></button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderToday() {
+      const rem = Math.max(0, state.cards.length - state.cardIndex);
+      return `
+        <div>
+          <div class="eyebrow">Daily Clinical Study Brief</div>
+          <h1>Build foundations, then drill the exam.</h1>
+        </div>
+        <div class="grid-2">
+          <button data-jump="review" class="card" style="text-align:left;gap:4px;">
+            <span class="muted" style="font-size:12px;">FSRS Due Now</span>
+            <span class="mono" style="font-size:26px;font-weight:700;">${rem}</span>
+            <span style="font-size:12px;color:var(--accent);font-weight:600;">Tap to review →</span>
+          </button>
+          <button data-jump="exams" class="card" style="text-align:left;gap:4px;">
+            <span class="muted" style="font-size:12px;">5-Min Sprint</span>
+            <span class="mono" style="font-size:26px;font-weight:700;">KFP</span>
+            <span style="font-size:12px;color:var(--accent);font-weight:600;">Cap + vague check →</span>
+          </button>
+        </div>
+        <section class="card">
+          <div class="row-between">
+            <h2>Priority Study Queue</h2>
+            <span class="muted" style="font-size:12px;">Shift-boosted</span>
+          </div>
+          ${CONDITIONS.map((c, idx) => `
+            <button data-open-cond="${c.id}" style="border:none;background:transparent;padding:${idx ? "12px 0 0" : "0"};border-top:${idx ? "1px solid var(--border)" : "none"};text-align:left;display:flex;flex-direction:column;gap:8px;width:100%;">
+              <div class="row-between">
+                <span class="serif" style="font-size:17px;font-weight:500;">${c.name}</span>
+                <span class="tag tag-accent">${c.shift} shifts</span>
+              </div>
+              <div class="grid-2" style="font-size:11.5px;color:var(--muted);">
+                <div>
+                  <div class="row-between" style="margin-bottom:3px;"><span>Foundations</span><span class="mono">${c.found}%</span></div>
+                  <div class="bar-track"><div class="bar-f" style="width:${c.found}%"></div></div>
+                </div>
+                <div>
+                  <div class="row-between" style="margin-bottom:3px;"><span>Exam Ready</span><span class="mono">${c.exam}%</span></div>
+                  <div class="bar-track"><div class="bar-e" style="width:${c.exam}%"></div></div>
+                </div>
+              </div>
+            </button>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderCurriculum() {
+      if (state.activeCondition) {
+        const c = CONDITIONS.find(x => x.id === state.activeCondition);
+        return `
+          <button id="backMap" class="btn-sm" style="align-self:flex-start;">← Back to RACGP Map</button>
+          <div>
+            <div class="eyebrow">${c.domain} · First-Principles Studio</div>
+            <h1>${c.name}</h1>
+          </div>
+          <article class="card">
+            <p class="serif" style="margin:0;font-size:17px;line-height:1.5;border-left:3px solid var(--accent);padding-left:12px;">${c.summary}</p>
+            <div class="divider">
+              <div class="eyebrow" style="margin-bottom:4px;">Pathophysiology (Why)</div>
+              <div class="ink2">${c.patho}</div>
+            </div>
+            <div class="divider">
+              <div class="eyebrow" style="margin-bottom:4px;">Pharmacology (AMH / PBS)</div>
+              <div class="ink2">${c.pharm}</div>
+            </div>
+            <div class="divider">
+              <div class="eyebrow" style="margin-bottom:4px;">Australian Management (eTG / RACGP)</div>
+              <div class="ink2">${c.au}</div>
+            </div>
+          </article>
+          <section class="card">
+            <div class="eyebrow">Feynman Teach-Back Check</div>
+            <div style="font-size:14px;font-weight:600;">${c.prompt}</div>
+            <textarea id="feynmanBox" class="textarea" rows="3" placeholder="Explain in your own words…">${esc(state.feynmanInput)}</textarea>
+            <button id="feynmanSubmit" class="btn-primary">Check My Understanding</button>
+            ${state.feynmanFeedback ? `<div class="subtle-box ink2">${state.feynmanFeedback}</div>` : ""}
+          </section>
+        `;
+      }
+      return `
+        <div>
+          <div class="eyebrow">17 RACGP Domains · 68 Conditions</div>
+          <h1>Curriculum Mastery Map</h1>
+          <p class="muted" style="margin:4px 0 0;">Tap a condition to open its First-Principles Primer &amp; Feynman lab.</p>
+        </div>
+        ${CONDITIONS.map(c => `
+          <button data-open-cond="${c.id}" class="card" style="text-align:left;width:100%;">
+            <div class="row-between">
+              <span class="tag">${c.domain}</span>
+              <span class="tag tag-sage">Primer ready</span>
+            </div>
+            <div class="serif" style="font-size:19px;font-weight:500;">${c.name}</div>
+            <div class="grid-2 muted" style="font-size:12.5px;">
+              <div>Foundations <strong class="mono" style="color:var(--ink);">${c.found}%</strong></div>
+              <div>Exam Ready <strong class="mono" style="color:var(--ink);">${c.exam}%</strong></div>
+            </div>
+          </button>
+        `).join("")}
+      `;
+    }
+
+    function renderExams() {
+      const lines = state.kfpText.split("\n").map(s => s.trim()).filter(Boolean);
+      const overCap = lines.length > 2;
+      const hasVague = lines.some(l => /\b(bloods?|antibiotics?|scans?)\b/i.test(l));
+      const mmss = `${String(Math.floor(state.cceSec / 60)).padStart(2, "0")}:${String(state.cceSec % 60).padStart(2, "0")}`;
+
+      return `
+        <div class="seg">
+          ${["KFP", "AKT", "CCE"].map(m => `<button data-exam="${m}" class="${state.examSub === m ? "active" : ""}">${m}</button>`).join("")}
+        </div>
+        ${state.examSub === "KFP" ? `
+          <div class="card">
+            <h2>61M Smoker — Fever &amp; Productive Cough</h2>
+            <div class="subtle-box ink2" style="font-size:13px;">4-day fever (38.4°C), right pleuritic pain, rusty sputum, RR 22, SpO2 95%, BP 126/78, alert, focal right basal crackles. CORB = 0.</div>
+            <div class="row-between">
+              <strong style="font-size:13.5px;">Q1. List up to 2 initial GP investigations.</strong>
+              <span class="tag ${overCap ? "tag-crimson" : ""}" style="flex-shrink:0;">${lines.length} / 2 max</span>
+            </div>
+            <textarea id="kfpBox" class="textarea" rows="3" style="border-color:${overCap ? "var(--crimson)" : "var(--border-strong)"};">${esc(state.kfpText)}</textarea>
+            ${overCap ? `<div style="font-size:12.5px;color:var(--crimson);font-weight:600;">Over KFP cap! Trim to 2 items — writing 3 scores 0 in the real exam.</div>` : ""}
+            ${hasVague ? `<div style="font-size:12.5px;color:var(--amber);font-weight:600;">Vague answer detected ("bloods"/"antibiotics") — name specific tests or drugs!</div>` : ""}
+            <button id="gradeKfp" class="btn-primary">Grade KFP Answer</button>
+            ${state.kfpGraded ? `<div class="subtle-box ink2" style="font-size:13px;">${state.kfpGraded}</div>` : ""}
+          </div>
+        ` : state.examSub === "AKT" ? `
+          <div class="card">
+            <h2>69F Asymptomatic AF + Hypertension</h2>
+            <div class="ink2">eGFR 74, weight 68 kg, pulse 88 irreg. Best Australian antithrombotic step?</div>
+            ${["No therapy (asymptomatic)", "Aspirin 100 mg daily", "Apixaban 5 mg BD", "Apixaban 2.5 mg BD"].map((opt, i) => `
+              <button data-akt="${i}" class="mcq-btn ${state.aktPicked === null ? "" : i === 2 ? "ok" : state.aktPicked === i ? "bad" : ""}">
+                <strong>${["A", "B", "C", "D"][i]}.</strong> ${opt}
+              </button>
+            `).join("")}
+            ${state.aktPicked !== null ? `<div class="subtle-box ink2" style="font-size:13px;"><strong>Best: C (Apixaban 5 mg BD).</strong> Australian sexless CHA2DS2-VA = 2 (HTN + Age 65–74). Meets 0 apixaban dose-reduction criteria.</div>` : ""}
+          </div>
+        ` : `
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div class="muted" style="font-size:12px;">${state.ccePhase}</div>
+                <div class="mono" style="font-size:26px;font-weight:700;">${mmss}</div>
+              </div>
+              <button id="cceBtn" class="btn-sm-primary">${state.cceRunning ? "Pause" : "Start Timer"}</button>
+            </div>
+            <h2>68M Dyspnoea &amp; OTC Ibuprofen</h2>
+            <div class="ink2">History of NSTEMI; +3.5 kg in 3 weeks after starting ibuprofen 400 mg TDS for knee OA. SpO2 94% RA. Outline red-flag exclusion, stop NSAID, UEC/BNP/TTE, loop diuretic, and daily-weight action plan.</div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderKb() {
+      const q = state.kbQuery.trim().toLowerCase();
+      const hits = KB_DOCS.filter(d => !q || (d.title + d.excerpt + d.source).toLowerCase().includes(q));
+      return `
+        <div>
+          <div class="eyebrow">Google Drive rclone Sync</div>
+          <h1>Shared Clinical KB</h1>
+        </div>
+        <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;">
+          <div>
+            <div class="mono" style="font-size:13px;font-weight:700;">gdrive:ClinicalKB</div>
+            <div class="muted" style="font-size:12px;">Read-only · Zero PHI · SHA-256 drift check</div>
+          </div>
+          <span class="tag tag-sage">Synced</span>
+        </div>
+        <input id="kbSearch" class="input" type="search" value="${esc(state.kbQuery)}" placeholder="Search RACGP, eTG, AMH, PBS…" />
+        ${hits.map(d => `
+          <article class="card" style="gap:6px;padding:14px;">
+            <div><span class="tag tag-accent">${d.source}</span></div>
+            <div style="font-weight:700;font-size:14px;">${d.title}</div>
+            <div class="ink2" style="font-size:13px;">${d.excerpt}</div>
+          </article>
+        `).join("")}
+      `;
+    }
+
+    function render() {
+      const screen = document.getElementById("screen");
+      const toastHtml = state.toast ? `<div class="toast">${esc(state.toast)}</div>` : "";
+      let html = "";
+      if (state.tab === "today") html = renderToday();
+      else if (state.tab === "curriculum") html = renderCurriculum();
+      else if (state.tab === "review") html = renderReview();
+      else if (state.tab === "exams") html = renderExams();
+      else if (state.tab === "kb") html = renderKb();
+      screen.innerHTML = toastHtml + html;
+
+      const rem = Math.max(0, state.cards.length - state.cardIndex);
+      const badge = document.getElementById("dueBadge");
+      badge.textContent = String(rem);
+      badge.style.display = rem > 0 ? "inline-block" : "none";
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
+      });
+
+      bind();
+    }
+
+    function bind() {
+      document.querySelectorAll("[data-jump]").forEach(el => { el.onclick = () => { state.tab = el.getAttribute("data-jump"); render(); }; });
+      document.querySelectorAll("[data-open-cond]").forEach(el => {
+        el.onclick = () => { state.activeCondition = el.getAttribute("data-open-cond"); state.tab = "curriculum"; state.feynmanFeedback = null; render(); };
+      });
+      const backMap = document.getElementById("backMap");
+      if (backMap) backMap.onclick = () => { state.activeCondition = null; render(); };
+
+      const fBox = document.getElementById("feynmanBox");
+      if (fBox) fBox.oninput = (e) => { state.feynmanInput = e.target.value; };
+      const fSub = document.getElementById("feynmanSubmit");
+      if (fSub) fSub.onclick = () => {
+        state.feynmanFeedback = "<strong>84/100 · Solid mechanism!</strong> Good grasp of the pathway — jump to Review to reinforce the exact Australian cutoffs in FSRS.";
+        render();
+      };
+
+      const tog = document.getElementById("toggleTutor");
+      if (tog) tog.onclick = () => { state.tutorOpen = !state.tutorOpen; render(); };
+      const rev = document.getElementById("revealBtn");
+      if (rev) rev.onclick = () => { state.revealed = true; render(); };
+      const res = document.getElementById("restartDeck");
+      if (res) res.onclick = () => { state.cardIndex = 0; state.revealed = false; render(); };
+
+      document.querySelectorAll("[data-explain]").forEach(el => {
+        el.onclick = () => askOnCard(state.cards[state.cardIndex], `Explain ${el.getAttribute("data-explain")}`);
+      });
+      document.querySelectorAll("[data-save-qa]").forEach(el => {
+        el.onclick = () => {
+          const card = state.cards[state.cardIndex];
+          const qa = card.qa[Number(el.getAttribute("data-save-qa"))];
+          if (qa && qa.suggested) {
+            state.cards.push({
+              id: Date.now(), layer: "Foundation", domain: card.domain, condition: card.condition,
+              front: qa.suggested.front, back: qa.suggested.back, citation: "Saved from Card Tutor", terms: [], qa: []
+            });
+            showToast("Saved as a linked Foundation FSRS card!");
+          }
+        };
+      });
+
+      const askForm = document.getElementById("askForm");
+      if (askForm) askForm.onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("askInput");
+        if (inp && inp.value.trim()) askOnCard(state.cards[state.cardIndex], inp.value);
+      };
+
+      document.querySelectorAll("[data-rate]").forEach(el => {
+        el.onclick = () => { state.cardIndex += 1; state.revealed = false; state.tutorOpen = false; render(); };
+      });
+      document.querySelectorAll("[data-exam]").forEach(el => {
+        el.onclick = () => { state.examSub = el.getAttribute("data-exam"); render(); };
+      });
+      const kfpBox = document.getElementById("kfpBox");
+      if (kfpBox) kfpBox.oninput = (e) => {
+        state.kfpText = e.target.value; render();
+        const b = document.getElementById("kfpBox");
+        if (b) { b.focus(); b.selectionStart = b.selectionEnd = b.value.length; }
+      };
+      const gradeKfp = document.getElementById("gradeKfp");
+      if (gradeKfp) gradeKfp.onclick = () => {
+        const lines = state.kfpText.split("\n").map(s => s.trim()).filter(Boolean);
+        state.kfpGraded = lines.length > 2
+          ? `<strong style="color:var(--crimson);">0 / 2 — KFP Over-Coding Penalty:</strong> You listed ${lines.length} items when capped at 2.`
+          : `<strong style="color:var(--sage);">2 / 2 — Clean KFP specificity!</strong> CXR confirms consolidation; viral PCR guides antiviral choice without over-ordering routine bloods in CORB-0 CAP.`;
+        render();
+      };
+      document.querySelectorAll("[data-akt]").forEach(el => {
+        el.onclick = () => { state.aktPicked = Number(el.getAttribute("data-akt")); render(); };
+      });
+      const cceBtn = document.getElementById("cceBtn");
+      if (cceBtn) cceBtn.onclick = () => {
+        state.cceRunning = !state.cceRunning;
+        if (state.cceRunning) {
+          cceTimer = setInterval(() => {
+            if (state.cceSec > 1) state.cceSec -= 1;
+            else { state.ccePhase = "Consult (10m)"; state.cceSec = 600; }
+            if (state.tab === "exams" && state.examSub === "CCE") render();
+          }, 1000);
+        } else { clearInterval(cceTimer); }
+        render();
+      };
+      const kbSearch = document.getElementById("kbSearch");
+      if (kbSearch) kbSearch.oninput = (e) => {
+        state.kbQuery = e.target.value; render();
+        const b = document.getElementById("kbSearch");
+        if (b) { b.focus(); b.selectionStart = b.selectionEnd = b.value.length; }
+      };
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => { state.tab = btn.getAttribute("data-tab"); render(); };
+    });
+
+    document.getElementById("themeBtn").onclick = () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "light" ? "Dark" : "Light";
+    };
+
+    const kbSheet = document.getElementById("kbSheet");
+    const kbSheetInput = document.getElementById("kbSheetInput");
+    const kbSheetList = document.getElementById("kbSheetList");
+    function renderSheet() {
+      const q = kbSheetInput.value.trim().toLowerCase();
+      const hits = KB_DOCS.filter(d => !q || (d.title + d.excerpt + d.source).toLowerCase().includes(q));
+      kbSheetList.innerHTML = hits.map(d => `
+        <div class="subtle-box" style="display:flex;flex-direction:column;gap:4px;">
+          <div class="mono" style="font-size:11.5px;color:var(--accent);font-weight:700;">${d.source} · ${d.title}</div>
+          <div class="ink2" style="font-size:13px;">${d.excerpt}</div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("kbBtn").onclick = () => { kbSheet.classList.add("open"); renderSheet(); kbSheetInput.focus(); };
+    document.getElementById("kbClose").onclick = () => kbSheet.classList.remove("open");
+    kbSheet.onclick = (e) => { if (e.target === kbSheet) kbSheet.classList.remove("open"); };
+    kbSheetInput.oninput = renderSheet;
+
+    render();
+  </script>
+</body>
+</html>
